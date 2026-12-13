@@ -31,6 +31,8 @@ jobs:
 
       - name: Android SDK Kurulumu
         uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
 
       - name: Gradle İzinlerini Ver ve APK Derle
         run: |
