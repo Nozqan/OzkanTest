@@ -1,0 +1,49 @@
+name: AKREP Dispatch APK Build
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_type:
+        description: "Derleme tipi (debug veya release)"
+        required: true
+        default: "debug"
+      module_name:
+        description: "Modül klasörü adı (varsayılan: app)"
+        required: true
+        default: "app"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Depoyu İndir
+        uses: actions/checkout@v4
+
+      - name: JDK 17 Kurulumu
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "17"
+
+      - name: Android SDK Kurulumu
+        uses: android-actions/setup-android@v3
+
+      - name: Gradle İzinlerini Ver ve APK Derle
+        run: |
+          chmod +x ./gradlew
+          if [ "${{ inputs.build_type }}" = "release" ]; then
+            ./gradlew --no-daemon assembleRelease
+          else
+            ./gradlew --no-daemon assembleDebug
+          fi
+
+      - name: Derlenen APK Dosyasını Artifact Olarak Kaydet
+        uses: actions/upload-artifact@v4
+        with:
+          name: akrep-${{ inputs.build_type }}-apk
+          path: "${{ inputs.module_name }}/build/outputs/apk/${{ inputs.build_type }}/*.apk"
+          if-no-files-found: error

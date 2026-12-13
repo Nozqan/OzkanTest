@@ -1,0 +1,38 @@
+name: AKREP Android Debug Build
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Depoyu İndir
+        uses: actions/checkout@v4
+
+      - name: JDK 17 Kurulumu
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "17"
+
+      - name: Android SDK Kurulumu
+        uses: android-actions/setup-android@v3
+
+      - name: Gradle İzinlerini Ver ve Debug APK Derle
+        run: |
+          chmod +x ./gradlew
+          ./gradlew --no-daemon assembleDebug
+
+      - name: Debug APK Artifact Yükle
+        uses: actions/upload-artifact@v4
+        with:
+          name: akrep-debug-apk
+          path: "**/build/outputs/apk/debug/*.apk"
+          if-no-files-found: error
